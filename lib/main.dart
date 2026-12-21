@@ -15,14 +15,32 @@ class SmartTaskApp extends StatelessWidget {
       title: 'SmartTask',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        scaffoldBackgroundColor: const Color(0xFFF0F4F8),
-        primaryColor: const Color(0xFF1B497A),
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1B497A)),
+        scaffoldBackgroundColor: const Color(0xFFF8FAFC),
+        primaryColor: const Color(0xFF4F46E5),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF4F46E5),
+          primary: const Color(0xFF4F46E5),
+        ),
         useMaterial3: true,
       ),
       home: const MainNavigationScreen(),
     );
   }
+}
+
+class AppColors {
+  static const Color deepIndigo = Color(0xFF312E81);
+  static const Color electricIndigo = Color(0xFF4F46E5);
+  static const Color softViolet = Color(0xFF7C3AED);
+  static const Color bgLight = Color(0xFFF8FAFC);
+
+  static const Color highCoral = Color(0xFFF43F5E);
+  static const Color medAmber = Color(0xFFF59E0B);
+  static const Color lowEmerald = Color(0xFF10B981);
+
+  static const Color textDark = Color(0xFF0F172A);
+  static const Color textMuted = Color(0xFF64748B);
+  static const Color borderLight = Color(0xFFE2E8F0);
 }
 
 class TaskItem {
@@ -92,7 +110,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   List<TaskItem> _tasks = [];
   String _selectedFilter = 'Semua';
 
-  static const Color navyColor = Color(0xFF1B497A);
   static const String _storageKey = 'smart_task_items_v1';
 
   @override
@@ -154,9 +171,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 
   Color _getKategoriColor(String kategori) {
-    if (kategori == 'TINGGI') return const Color(0xFFC62828);
-    if (kategori == 'SEDANG') return const Color(0xFFEF6C00);
-    return const Color(0xFF2E7D32);
+    if (kategori == 'TINGGI') return AppColors.highCoral;
+    if (kategori == 'SEDANG') return AppColors.medAmber;
+    return AppColors.lowEmerald;
   }
 
   String _formatDate(DateTime date) {
@@ -172,6 +189,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final activeTasks = _tasks.where((t) => !t.isDone).length;
 
     return Scaffold(
+      backgroundColor: AppColors.bgLight,
       body: SafeArea(
         child: _selectedIndex == 0
             ? TaskFormTab(
@@ -190,31 +208,51 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                 formatDate: _formatDate,
               ),
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _selectedIndex,
-        backgroundColor: Colors.white,
-        indicatorColor: navyColor.withOpacity(0.12),
-        onDestinationSelected: (index) => setState(() => _selectedIndex = index),
-        destinations: [
-          const NavigationDestination(
-            icon: Icon(Icons.edit_note_outlined),
-            selectedIcon: Icon(Icons.edit_note, color: navyColor),
-            label: 'Input Tugas',
-          ),
-          NavigationDestination(
-            icon: Badge(
-              isLabelVisible: activeTasks > 0,
-              label: Text('$activeTasks'),
-              child: const Icon(Icons.list_alt_outlined),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 12,
+              offset: const Offset(0, -3),
             ),
-            selectedIcon: Badge(
-              isLabelVisible: activeTasks > 0,
-              label: Text('$activeTasks'),
-              child: const Icon(Icons.list_alt, color: navyColor),
+          ],
+        ),
+        child: NavigationBar(
+          height: 68,
+          selectedIndex: _selectedIndex,
+          backgroundColor: Colors.white,
+          elevation: 0,
+          indicatorColor: AppColors.electricIndigo.withOpacity(0.12),
+          onDestinationSelected: (index) =>
+              setState(() => _selectedIndex = index),
+          destinations: [
+            const NavigationDestination(
+              icon: Icon(Icons.edit_note_outlined, color: AppColors.textMuted),
+              selectedIcon: Icon(Icons.edit_note_rounded,
+                  color: AppColors.electricIndigo),
+              label: 'Input Tugas',
             ),
-            label: 'Daftar Tugas',
-          ),
-        ],
+            NavigationDestination(
+              icon: Badge(
+                isLabelVisible: activeTasks > 0,
+                backgroundColor: AppColors.highCoral,
+                label: Text('$activeTasks'),
+                child:
+                    const Icon(Icons.checklist_rounded, color: AppColors.textMuted),
+              ),
+              selectedIcon: Badge(
+                isLabelVisible: activeTasks > 0,
+                backgroundColor: AppColors.highCoral,
+                label: Text('$activeTasks'),
+                child: const Icon(Icons.checklist_rounded,
+                    color: AppColors.electricIndigo),
+              ),
+              label: 'Daftar Tugas',
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -246,9 +284,6 @@ class _TaskFormTabState extends State<TaskFormTab> {
 
   DateTime? _selectedDeadline;
   String _kesulitan = 'Sedang';
-  final List<String> _opsiKesulitan = ['Mudah', 'Sedang', 'Sulit'];
-
-  static const Color navyColor = Color(0xFF1B497A);
 
   @override
   void dispose() {
@@ -286,9 +321,11 @@ class _TaskFormTabState extends State<TaskFormTab> {
     if (!_formKey.currentState!.validate()) return;
     if (_selectedDeadline == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Silakan pilih tanggal deadline terlebih dahulu.'),
-          backgroundColor: Color(0xFFC62828),
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          content: const Text('Silakan pilih tanggal deadline terlebih dahulu.'),
+          backgroundColor: AppColors.highCoral,
         ),
       );
       return;
@@ -363,10 +400,10 @@ class _TaskFormTabState extends State<TaskFormTab> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Row(
           children: [
-            Icon(Icons.notifications_active, color: warnaStatus),
+            Icon(Icons.notifications_active_rounded, color: warnaStatus),
             const SizedBox(width: 8),
             const Text('Hasil Prioritas',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
@@ -381,7 +418,7 @@ class _TaskFormTabState extends State<TaskFormTab> {
               padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
               decoration: BoxDecoration(
                 color: warnaStatus.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: warnaStatus),
               ),
               child: Text(
@@ -391,6 +428,7 @@ class _TaskFormTabState extends State<TaskFormTab> {
                   color: warnaStatus,
                   fontWeight: FontWeight.bold,
                   fontSize: 15,
+                  letterSpacing: 0.5,
                 ),
               ),
             ),
@@ -411,7 +449,7 @@ class _TaskFormTabState extends State<TaskFormTab> {
               child: LinearProgressIndicator(
                 value: skor / 100,
                 minHeight: 10,
-                backgroundColor: const Color(0xFFD9E2EC),
+                backgroundColor: AppColors.borderLight,
                 color: warnaStatus,
               ),
             ),
@@ -426,12 +464,7 @@ class _TaskFormTabState extends State<TaskFormTab> {
             Text(
               'Pengingat: $saran',
               style: const TextStyle(
-                  fontStyle: FontStyle.italic, color: Colors.black87),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Tugas sudah otomatis disimpan ke tab Daftar Tugas.',
-              style: TextStyle(fontSize: 12, color: Color(0xFF486581)),
+                  fontStyle: FontStyle.italic, color: AppColors.textDark),
             ),
           ],
         ),
@@ -441,7 +474,8 @@ class _TaskFormTabState extends State<TaskFormTab> {
               Navigator.pop(context);
               _resetForm();
             },
-            child: const Text('Tutup', style: TextStyle(color: Colors.grey)),
+            child:
+                const Text('Tutup', style: TextStyle(color: AppColors.textMuted)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -450,8 +484,10 @@ class _TaskFormTabState extends State<TaskFormTab> {
               widget.onGoToList();
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: navyColor,
+              backgroundColor: AppColors.electricIndigo,
               foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
             ),
             child: const Text('Lihat Daftar'),
           ),
@@ -460,37 +496,73 @@ class _TaskFormTabState extends State<TaskFormTab> {
     );
   }
 
-  InputDecoration _inputDecoration(String hint) {
+  InputDecoration _inputDecoration(String hint, IconData icon) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(color: Color(0xFF9AA5B1), fontSize: 14),
+      hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13.5),
+      prefixIcon: Icon(icon, size: 19, color: AppColors.textMuted),
       filled: true,
       fillColor: Colors.white,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: Color(0xFFD9E2EC)),
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: AppColors.borderLight),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: Color(0xFFD9E2EC)),
+        borderRadius: BorderRadius.circular(10),
+        borderSide: const BorderSide(color: AppColors.borderLight),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(8),
-        borderSide: const BorderSide(color: navyColor, width: 1.5),
+        borderRadius: BorderRadius.circular(10),
+        borderSide:
+            const BorderSide(color: AppColors.electricIndigo, width: 1.5),
       ),
     );
   }
 
   Widget _buildLabel(String text) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6, top: 14),
+      padding: const EdgeInsets.only(bottom: 6, top: 12),
       child: Text(
         text,
         style: const TextStyle(
           fontWeight: FontWeight.w600,
-          fontSize: 14,
-          color: Color(0xFF243B53),
+          fontSize: 13,
+          color: AppColors.textDark,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDifficultyChip(String label, Color activeColor) {
+    final isSelected = _kesulitan == label;
+    return Expanded(
+      child: InkWell(
+        onTap: () => setState(() => _kesulitan = label),
+        borderRadius: BorderRadius.circular(10),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(vertical: 11),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? activeColor.withOpacity(0.14)
+                : const Color(0xFFF1F5F9),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: isSelected ? activeColor : AppColors.borderLight,
+              width: isSelected ? 1.5 : 1,
+            ),
+          ),
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+              color: isSelected ? activeColor : AppColors.textMuted,
+            ),
+          ),
         ),
       ),
     );
@@ -499,62 +571,78 @@ class _TaskFormTabState extends State<TaskFormTab> {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 460),
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(14),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.06),
-                  blurRadius: 14,
-                  offset: const Offset(0, 6),
+      child: Column(
+        children: [
+          Stack(
+            clipBehavior: Clip.none,
+            children: [
+              // Header Gradasi Indigo-Violet
+              Container(
+                width: double.infinity,
+                height: 185,
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      AppColors.deepIndigo,
+                      AppColors.electricIndigo,
+                      AppColors.softViolet,
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
                 ),
-              ],
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Container(
-                  color: navyColor,
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 26, horizontal: 20),
-                  child: const Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.assignment_turned_in_rounded,
-                              color: Colors.amber, size: 30),
-                          SizedBox(width: 10),
-                          Text(
-                            'SmartTask',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 26,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
+                padding: const EdgeInsets.only(top: 24),
+                child: Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.amber.withOpacity(0.18),
+                        borderRadius: BorderRadius.circular(14),
                       ),
-                      SizedBox(height: 6),
-                      Text(
-                        'Sistem Pengingat Prioritas Tugas Mahasiswa',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Color(0xFFD9E2EC),
-                          fontSize: 13.5,
-                        ),
+                      child: const Icon(
+                        Icons.assignment_turned_in_rounded,
+                        color: Colors.amber,
+                        size: 30,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'SmartTask',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 24,
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    const Text(
+                      'Sistem Pengingat Prioritas Tugas Mahasiswa',
+                      style: TextStyle(
+                        color: Color(0xFFE0E7FF),
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // Card Form Melayang di Atas Header
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 145, 16, 20),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.deepIndigo.withOpacity(0.08),
+                        blurRadius: 20,
+                        offset: const Offset(0, 8),
                       ),
                     ],
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(22),
+                  padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
                   child: Form(
                     key: _formKey,
                     child: Column(
@@ -563,26 +651,27 @@ class _TaskFormTabState extends State<TaskFormTab> {
                         const Text(
                           'Input Data Tugas',
                           style: TextStyle(
-                            fontSize: 20,
+                            fontSize: 19,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF102A43),
+                            color: AppColors.textDark,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        const Text(
+                          'Masukkan detail tugas kuliah untuk menghitung prioritas.',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: AppColors.textMuted,
                           ),
                         ),
                         const SizedBox(height: 4),
-                        const Text(
-                          'Silakan masukkan detail tugas kuliah.',
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            fontStyle: FontStyle.italic,
-                            color: Color(0xFF627D98),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
                         _buildLabel('Nama Tugas'),
                         TextFormField(
                           controller: _namaTugasController,
-                          decoration:
-                              _inputDecoration('Contoh: Makalah Basis Data'),
+                          decoration: _inputDecoration(
+                            'Contoh: Makalah Basis Data',
+                            Icons.task_alt_rounded,
+                          ),
                           validator: (val) => val == null || val.trim().isEmpty
                               ? 'Nama tugas wajib diisi'
                               : null,
@@ -590,8 +679,10 @@ class _TaskFormTabState extends State<TaskFormTab> {
                         _buildLabel('Mata Kuliah'),
                         TextFormField(
                           controller: _matkulController,
-                          decoration:
-                              _inputDecoration('Contoh: Pemrograman Mobile'),
+                          decoration: _inputDecoration(
+                            'Contoh: Pemrograman Mobile',
+                            Icons.menu_book_rounded,
+                          ),
                           validator: (val) => val == null || val.trim().isEmpty
                               ? 'Mata kuliah wajib diisi'
                               : null,
@@ -599,55 +690,60 @@ class _TaskFormTabState extends State<TaskFormTab> {
                         _buildLabel('Tanggal Deadline'),
                         InkWell(
                           onTap: _pickDeadline,
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(10),
                           child: Container(
                             width: double.infinity,
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 14),
+                                horizontal: 12, vertical: 13),
                             decoration: BoxDecoration(
                               color: Colors.white,
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(10),
                               border:
-                                  Border.all(color: const Color(0xFFD9E2EC)),
+                                  Border.all(color: AppColors.borderLight),
                             ),
                             child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  _selectedDeadline == null
-                                      ? 'Pilih tanggal deadline'
-                                      : widget.formatDate(_selectedDeadline!),
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    color: _selectedDeadline == null
-                                        ? const Color(0xFF9AA5B1)
-                                        : const Color(0xFF102A43),
+                                const Icon(Icons.calendar_today_rounded,
+                                    size: 18, color: AppColors.textMuted),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    _selectedDeadline == null
+                                        ? 'Pilih tanggal deadline'
+                                        : widget.formatDate(_selectedDeadline!),
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      color: _selectedDeadline == null
+                                          ? const Color(0xFF94A3B8)
+                                          : AppColors.textDark,
+                                    ),
                                   ),
                                 ),
-                                const Icon(Icons.calendar_today,
-                                    size: 18, color: navyColor),
+                                const Icon(Icons.chevron_right_rounded,
+                                    color: AppColors.textMuted),
                               ],
                             ),
                           ),
                         ),
                         _buildLabel('Tingkat Kesulitan'),
-                        DropdownButtonFormField<String>(
-                          value: _kesulitan,
-                          decoration: _inputDecoration(''),
-                          items: _opsiKesulitan
-                              .map((item) => DropdownMenuItem(
-                                  value: item, child: Text(item)))
-                              .toList(),
-                          onChanged: (val) {
-                            if (val != null) setState(() => _kesulitan = val);
-                          },
+                        Row(
+                          children: [
+                            _buildDifficultyChip('Mudah', AppColors.lowEmerald),
+                            const SizedBox(width: 8),
+                            _buildDifficultyChip('Sedang', AppColors.medAmber),
+                            const SizedBox(width: 8),
+                            _buildDifficultyChip('Sulit', AppColors.highCoral),
+                          ],
                         ),
                         _buildLabel('Bobot Nilai (%)'),
                         TextFormField(
                           controller: _bobotController,
                           keyboardType: const TextInputType.numberWithOptions(
                               decimal: true),
-                          decoration: _inputDecoration('Contoh: 25'),
+                          decoration: _inputDecoration(
+                            'Contoh: 25',
+                            Icons.percent_rounded,
+                          ),
                           validator: (val) {
                             if (val == null || val.trim().isEmpty) {
                               return 'Wajib diisi';
@@ -659,54 +755,87 @@ class _TaskFormTabState extends State<TaskFormTab> {
                             return null;
                           },
                         ),
-                        const SizedBox(height: 24),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 48,
-                          child: ElevatedButton(
-                            onPressed: _hitungDanSimpan,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: navyColor,
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
+                        const SizedBox(height: 20),
+                        Row(
+                          children: [
+                            Expanded(
+                              flex: 2,
+                              child: Container(
+                                height: 48,
+                                decoration: BoxDecoration(
+                                  gradient: const LinearGradient(
+                                    colors: [
+                                      AppColors.electricIndigo,
+                                      AppColors.softViolet,
+                                    ],
+                                  ),
+                                  borderRadius: BorderRadius.circular(12),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppColors.electricIndigo
+                                          .withOpacity(0.3),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: ElevatedButton.icon(
+                                  onPressed: _hitungDanSimpan,
+                                  icon: const Icon(Icons.bolt_rounded,
+                                      color: Colors.amber, size: 20),
+                                  label: const Text(
+                                    'Cek & Simpan',
+                                    style: TextStyle(
+                                      fontSize: 14.5,
+                                      fontWeight: FontWeight.bold,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.transparent,
+                                    shadowColor: Colors.transparent,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
-                            child: const Text(
-                              'Cek & Simpan Prioritas',
-                              style: TextStyle(
-                                  fontSize: 15, fontWeight: FontWeight.w600),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 44,
-                          child: ElevatedButton(
-                            onPressed: _resetForm,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFF627D98),
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(8),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              flex: 1,
+                              child: SizedBox(
+                                height: 48,
+                                child: OutlinedButton(
+                                  onPressed: _resetForm,
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: AppColors.textDark,
+                                    side: const BorderSide(
+                                        color: AppColors.borderLight),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  child: const Text(
+                                    'Reset',
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
-                            child: const Text(
-                              'Reset Formulir',
-                              style: TextStyle(
-                                  fontSize: 14, fontWeight: FontWeight.w500),
-                            ),
-                          ),
+                          ],
                         ),
                       ],
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ),
+        ],
       ),
     );
   }
@@ -721,8 +850,6 @@ class TaskListTab extends StatelessWidget {
   final Color Function(String) getKategoriColor;
   final String Function(DateTime) formatDate;
 
-  static const Color navyColor = Color(0xFF1B497A);
-
   const TaskListTab({
     super.key,
     required this.tasks,
@@ -734,29 +861,37 @@ class TaskListTab extends StatelessWidget {
     required this.formatDate,
   });
 
-  Widget _buildStatCard(String label, int value, Color color) {
+  Widget _buildStatCard(
+      String label, int value, Color color, IconData icon) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: color.withOpacity(0.25)),
+          borderRadius: BorderRadius.circular(14),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
         child: Column(
           children: [
+            Icon(icon, size: 22, color: color),
+            const SizedBox(height: 6),
             Text(
               '$value',
               style: TextStyle(
-                fontSize: 20,
+                fontSize: 22,
                 fontWeight: FontWeight.bold,
                 color: color,
               ),
             ),
-            const SizedBox(height: 2),
             Text(
               label,
-              style: const TextStyle(fontSize: 12, color: Color(0xFF486581)),
+              style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
             ),
           ],
         ),
@@ -782,31 +917,50 @@ class TaskListTab extends StatelessWidget {
       children: [
         Container(
           width: double.infinity,
-          color: navyColor,
-          padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 20),
-          child: const Text(
-            'Daftar Prioritas Tugas',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 20,
-              fontWeight: FontWeight.bold,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                AppColors.deepIndigo,
+                AppColors.electricIndigo,
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
             ),
+          ),
+          padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 20),
+          child: const Row(
+            children: [
+              Icon(Icons.assignment_turned_in_rounded,
+                  color: Colors.amber, size: 26),
+              SizedBox(width: 10),
+              Text(
+                'Daftar Prioritas Tugas',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 19,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
           child: Row(
             children: [
-              _buildStatCard('Total', total, navyColor),
+              _buildStatCard('Total', total, AppColors.electricIndigo,
+                  Icons.assignment_rounded),
               const SizedBox(width: 10),
-              _buildStatCard('Mendesak', tinggi, const Color(0xFFC62828)),
+              _buildStatCard('Mendesak', tinggi, AppColors.highCoral,
+                  Icons.error_rounded),
               const SizedBox(width: 10),
-              _buildStatCard('Selesai', selesai, const Color(0xFF2E7D32)),
+              _buildStatCard('Selesai', selesai, AppColors.lowEmerald,
+                  Icons.check_circle_rounded),
             ],
           ),
         ),
         SizedBox(
-          height: 44,
+          height: 42,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -818,23 +972,43 @@ class TaskListTab extends StatelessWidget {
               return ChoiceChip(
                 label: Text(f),
                 selected: isSelected,
-                selectedColor: navyColor,
+                showCheckmark: false,
+                selectedColor: AppColors.deepIndigo,
+                backgroundColor: Colors.white,
+                side: BorderSide(
+                  color: isSelected
+                      ? AppColors.deepIndigo
+                      : AppColors.borderLight,
+                ),
                 labelStyle: TextStyle(
-                  color: isSelected ? Colors.white : const Color(0xFF243B53),
+                  color: isSelected ? Colors.white : AppColors.textDark,
                   fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
                 ),
                 onSelected: (_) => onFilterChanged(f),
               );
             },
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         Expanded(
           child: filtered.isEmpty
-              ? const Center(
-                  child: Text(
-                    'Belum ada tugas pada kategori ini.',
-                    style: TextStyle(color: Color(0xFF627D98), fontSize: 14),
+              ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(Icons.inbox_outlined,
+                          size: 52, color: Colors.grey.shade400),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Belum ada tugas pada kategori ini.',
+                        style:
+                            TextStyle(color: AppColors.textMuted, fontSize: 14),
+                      ),
+                    ],
                   ),
                 )
               : ListView.builder(
@@ -844,81 +1018,134 @@ class TaskListTab extends StatelessWidget {
                     final task = filtered[index];
                     final warna = getKategoriColor(task.kategori);
                     final sisa = task.sisaHari;
-                    final teksSisa = sisa < 0
-                        ? 'Lewat ${sisa.abs()} hari'
-                        : (sisa == 0 ? 'Hari ini!' : '$sisa hari lagi');
+                    final teksSisa = task.isDone
+                        ? 'Selesai'
+                        : (sisa < 0
+                            ? 'Lewat ${sisa.abs()} hari'
+                            : (sisa == 0 ? 'Hari ini!' : '$sisa hari lagi'));
 
-                    return Card(
-                      color: Colors.white,
-                      margin: const EdgeInsets.only(bottom: 10),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                        side: BorderSide(
-                          color: task.isDone
-                              ? Colors.grey.shade300
-                              : warna.withOpacity(0.35),
-                        ),
-                      ),
-                      child: ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
-                        leading: Checkbox(
-                          value: task.isDone,
-                          activeColor: const Color(0xFF2E7D32),
-                          onChanged: (_) => onToggleDone(task.id),
-                        ),
-                        title: Text(
-                          task.namaTugas,
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            decoration:
-                                task.isDone ? TextDecoration.lineThrough : null,
-                            color: task.isDone
-                                ? Colors.grey
-                                : const Color(0xFF102A43),
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.04),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
                           ),
-                        ),
-                        subtitle: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        ],
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Text('${task.matkul} • Bobot ${task.bobot}%'),
-                            const SizedBox(height: 2),
-                            Text(
-                              'Deadline: ${formatDate(task.deadline)} ($teksSisa)',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: !task.isDone && sisa <= 1
-                                    ? const Color(0xFFC62828)
-                                    : const Color(0xFF627D98),
+                            // Garis Aksen Warna Kiri
+                            Container(width: 5, color: warna),
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 10),
+                                child: Row(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Checkbox(
+                                      value: task.isDone,
+                                      activeColor: AppColors.lowEmerald,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(5),
+                                      ),
+                                      onChanged: (_) => onToggleDone(task.id),
+                                    ),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 10, vertical: 3),
+                                            decoration: BoxDecoration(
+                                              color: warna,
+                                              borderRadius:
+                                                  BorderRadius.circular(20),
+                                            ),
+                                            child: Text(
+                                              '${task.kategori} • Skor ${task.skor}',
+                                              style: const TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.bold,
+                                                color: Colors.white,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(height: 6),
+                                          Text(
+                                            task.namaTugas,
+                                            style: TextStyle(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.bold,
+                                              decoration: task.isDone
+                                                  ? TextDecoration.lineThrough
+                                                  : null,
+                                              color: task.isDone
+                                                  ? AppColors.textMuted
+                                                  : AppColors.textDark,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 2),
+                                          Text(
+                                            '${task.matkul} • Bobot ${task.bobot}%',
+                                            style: const TextStyle(
+                                              fontSize: 12.5,
+                                              color: AppColors.textMuted,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          Row(
+                                            children: [
+                                              Icon(
+                                                Icons.access_time_rounded,
+                                                size: 13.5,
+                                                color:
+                                                    !task.isDone && sisa <= 1
+                                                        ? AppColors.highCoral
+                                                        : AppColors.textMuted,
+                                              ),
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                'Deadline: ${formatDate(task.deadline)} ($teksSisa)',
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  color: !task.isDone &&
+                                                          sisa <= 1
+                                                      ? AppColors.highCoral
+                                                      : AppColors.textMuted,
+                                                  fontWeight: !task.isDone &&
+                                                          sisa <= 1
+                                                      ? FontWeight.w600
+                                                      : FontWeight.normal,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    IconButton(
+                                      icon: const Icon(
+                                        Icons.delete_outline_rounded,
+                                        color: AppColors.highCoral,
+                                      ),
+                                      onPressed: () => onDelete(task.id),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                            const SizedBox(height: 6),
-                            Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: warna.withOpacity(0.12),
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Text(
-                                    '${task.kategori} • Skor ${task.skor}',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.bold,
-                                      color: warna,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
                           ],
-                        ),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.delete_outline,
-                              color: Colors.redAccent),
-                          onPressed: () => onDelete(task.id),
                         ),
                       ),
                     );
